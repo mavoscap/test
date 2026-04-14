@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Number Guessing Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #1a1a2e;
+      color: #eee;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      background: #16213e;
+      border: 1px solid #0f3460;
+      border-radius: 16px;
+      padding: 40px;
+      width: 360px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 8px;
+      color: #e94560;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #888;
+      margin-bottom: 32px;
+    }
+
+    .attempts {
+      font-size: 0.85rem;
+      color: #aaa;
+      margin-bottom: 20px;
+      min-height: 20px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      padding: 12px 16px;
+      border: 2px solid #0f3460;
+      border-radius: 8px;
+      background: #0f3460;
+      color: #eee;
+      font-size: 1.1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: #e94560;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    #guess-btn {
+      background: #e94560;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    #guess-btn:hover {
+      background: #c73652;
+    }
+
+    #guess-btn:disabled {
+      background: #555;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #message {
+      min-height: 48px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      padding: 10px 16px;
+      margin-bottom: 20px;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    #message.hidden   { background: transparent; color: transparent; }
+    #message.high     { background: #3a1a1a; color: #ff7b7b; }
+    #message.low      { background: #1a2a3a; color: #7bb3ff; }
+    #message.correct  { background: #1a3a1a; color: #7bff9e; }
+
+    #play-again {
+      background: #7bff9e;
+      color: #1a1a2e;
+      font-weight: 700;
+      width: 100%;
+      display: none;
+    }
+
+    #play-again:hover {
+      background: #5ee082;
+    }
+
+    #play-again.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Guess the Number</h1>
+    <p class="subtitle">I'm thinking of a number between 1 and 10</p>
+
+    <div class="attempts" id="attempts"></div>
+
+    <div class="input-row">
+      <input type="number" id="guess-input" min="1" max="10" placeholder="1 – 10">
+      <button id="guess-btn">Guess</button>
+    </div>
+
+    <div id="message" class="hidden"></div>
+
+    <button id="play-again">Play Again</button>
+  </div>
+
+  <script>
+    let secret, count;
+
+    function newGame() {
+      secret = Math.floor(Math.random() * 10) + 1;
+      count = 0;
+
+      const input = document.getElementById('guess-input');
+      const btn   = document.getElementById('guess-btn');
+      const msg   = document.getElementById('message');
+      const again = document.getElementById('play-again');
+      const att   = document.getElementById('attempts');
+
+      input.value = '';
+      input.disabled = false;
+      btn.disabled = false;
+      msg.className = 'hidden';
+      msg.textContent = '';
+      again.classList.remove('visible');
+      att.textContent = '';
+      input.focus();
+    }
+
+    function submitGuess() {
+      const input = document.getElementById('guess-input');
+      const msg   = document.getElementById('message');
+      const att   = document.getElementById('attempts');
+      const again = document.getElementById('play-again');
+      const btn   = document.getElementById('guess-btn');
+
+      const guess = parseInt(input.value, 10);
+
+      if (isNaN(guess) || guess < 1 || guess > 10) {
+        msg.className = 'high';
+        msg.textContent = 'Please enter a number between 1 and 10.';
+        input.focus();
+        return;
+      }
+
+      count++;
+      att.textContent = `Attempts: ${count}`;
+      input.value = '';
+
+      if (guess > secret) {
+        msg.className = 'high';
+        msg.textContent = `${guess} is too high. Try lower!`;
+        input.focus();
+      } else if (guess < secret) {
+        msg.className = 'low';
+        msg.textContent = `${guess} is too low. Try higher!`;
+        input.focus();
+      } else {
+        msg.className = 'correct';
+        msg.textContent = `Correct! The number was ${secret}. You got it in ${count} ${count === 1 ? 'try' : 'tries'}!`;
+        input.disabled = true;
+        btn.disabled = true;
+        again.classList.add('visible');
+      }
+    }
+
+    document.getElementById('guess-btn').addEventListener('click', submitGuess);
+
+    document.getElementById('guess-input').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') submitGuess();
+    });
+
+    document.getElementById('play-again').addEventListener('click', newGame);
+
+    newGame();
+  </script>
+</body>
+</html>
